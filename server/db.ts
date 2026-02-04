@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, recordings, transcripts, analyses, InsertRecording, InsertTranscript, InsertAnalysis } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,109 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Recording operations
+export async function createRecording(data: InsertRecording) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(recordings).values(data);
+  return result[0].insertId;
+}
+
+export async function getRecording(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(recordings).where(eq(recordings.id, id));
+  return result[0] || null;
+}
+
+export async function listRecordings(limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(recordings)
+    .orderBy(recordings.createdAt)
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function updateRecording(id: number, data: Partial<InsertRecording>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(recordings).set(data).where(eq(recordings.id, id));
+}
+
+export async function deleteRecording(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(recordings).where(eq(recordings.id, id));
+}
+
+// Transcript operations
+export async function createTranscript(data: InsertTranscript) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(transcripts).values(data);
+  return result[0].insertId;
+}
+
+export async function getTranscript(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(transcripts).where(eq(transcripts.id, id));
+  return result[0] || null;
+}
+
+export async function getTranscriptByRecordingId(recordingId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(transcripts).where(eq(transcripts.recordingId, recordingId));
+  return result[0] || null;
+}
+
+export async function updateTranscript(id: number, data: Partial<InsertTranscript>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(transcripts).set(data).where(eq(transcripts.id, id));
+}
+
+// Analysis operations
+export async function createAnalysis(data: InsertAnalysis) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(analyses).values(data);
+  return result[0].insertId;
+}
+
+export async function getAnalysis(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(analyses).where(eq(analyses.id, id));
+  return result[0] || null;
+}
+
+export async function getAnalysisByTranscriptId(transcriptId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(analyses).where(eq(analyses.transcriptId, transcriptId));
+  return result[0] || null;
+}
+
+export async function updateAnalysis(id: number, data: Partial<InsertAnalysis>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(analyses).set(data).where(eq(analyses.id, id));
+}
