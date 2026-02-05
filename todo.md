@@ -107,3 +107,7 @@
 - [x] Add offline indicator
 - [x] Sync cached data when online
 - [x] Handle offline transcript viewing
+
+
+## Bug Fixes
+- [x] Fixed Start Recording button not responding on Android (Pressable className issue)
