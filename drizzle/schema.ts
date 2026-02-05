@@ -80,3 +80,48 @@ export const analyses = mysqlTable("analyses", {
 
 export type Analysis = typeof analyses.$inferSelect;
 export type InsertAnalysis = typeof analyses.$inferInsert;
+
+/**
+ * Tags table - stores user-defined tags for recordings
+ */
+export const tags = mysqlTable("tags", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(), // Foreign key to recordings
+  tag: varchar("tag", { length: 100 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Tag = typeof tags.$inferSelect;
+export type InsertTag = typeof tags.$inferInsert;
+
+/**
+ * Speaker Names table - stores custom speaker name mappings
+ */
+export const speakerNames = mysqlTable("speakerNames", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(), // Foreign key to recordings
+  speakerId: varchar("speakerId", { length: 50 }).notNull(), // Original speaker ID from AssemblyAI (e.g., "Speaker 1")
+  customName: varchar("customName", { length: 255 }).notNull(), // User-assigned name (e.g., "John")
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SpeakerName = typeof speakerNames.$inferSelect;
+export type InsertSpeakerName = typeof speakerNames.$inferInsert;
+
+/**
+ * Offline Cache table - stores cached transcripts and analyses for offline access
+ */
+export const offlineCache = mysqlTable("offlineCache", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(), // Foreign key to recordings
+  transcriptId: int("transcriptId"), // Foreign key to transcripts
+  analysisId: int("analysisId"), // Foreign key to analyses
+  cachedData: text("cachedData").notNull(), // JSON object with full recording data
+  isSynced: boolean("isSynced").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type OfflineCache = typeof offlineCache.$inferSelect;
+export type InsertOfflineCache = typeof offlineCache.$inferInsert;

@@ -80,3 +80,30 @@
 - [x] Highlight matching keywords in results
 - [ ] Add search history and recent searches
 - [x] Implement search filters (date range, speaker, sentiment)
+
+### Phase 6: Recording Metadata & Tags
+- [x] Add tags column to recordings table
+- [x] Create recording metadata modal/screen
+- [x] Implement tag input and management
+- [x] Display tags in recording list
+- [x] Filter recordings by tags
+
+### Phase 7: Export Capabilities
+- [x] Generate PDF from transcript
+- [x] Add email sharing functionality
+- [x] Implement clipboard copy for action items
+- [x] Create export options menu
+- [x] Add download transcript as text
+
+### Phase 8: Custom Speaker Names
+- [x] Create speaker mapping UI
+- [x] Store custom speaker names
+- [x] Update transcript display with custom names
+- [x] Persist speaker names across sessions
+
+### Phase 9: Offline Mode & Caching
+- [x] Implement AsyncStorage caching for transcripts
+- [x] Cache analysis results locally
+- [x] Add offline indicator
+- [x] Sync cached data when online
+- [x] Handle offline transcript viewing

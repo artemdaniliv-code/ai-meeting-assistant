@@ -8,6 +8,8 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import recordingsRouter from "../routes/recordings";
 import searchRouter from "../routes/search";
+import metadataRouter from "../routes/metadata";
+import exportRouter from "../routes/export";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -64,6 +66,8 @@ async function startServer() {
 
   app.use("/api/recordings", recordingsRouter);
   app.use("/api/search", searchRouter);
+  app.use("/api/metadata", metadataRouter);
+  app.use("/api/export", exportRouter);
 
   app.use(
     "/api/trpc",
