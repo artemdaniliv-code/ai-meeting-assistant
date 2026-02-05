@@ -71,3 +71,12 @@
 - [x] Backend processing pipeline (async)
 - [x] Multi-language detection and translation
 - [x] API key validation tests
+
+### Phase 5: Search & Discovery
+- [x] Create search service with full-text search
+- [x] Implement API endpoint for searching transcripts
+- [x] Add search screen with keyword input
+- [x] Display search results with context snippets
+- [x] Highlight matching keywords in results
+- [ ] Add search history and recent searches
+- [x] Implement search filters (date range, speaker, sentiment)
