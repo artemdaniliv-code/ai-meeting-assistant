@@ -1,8 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { useRecording } from "@/contexts/recording-context";
+import { useUploadRecording } from "@/hooks/use-upload-recording";
 import * as Haptics from "expo-haptics";
 
 function formatTime(seconds: number): string {
@@ -30,15 +31,23 @@ export default function RecordScreen() {
     await resumeRecording();
   };
 
+  const { uploadRecording, isUploading, error: uploadError } = useUploadRecording();
+  const [uploadingRecordingUri, setUploadingRecordingUri] = useState<string | null>(null);
+
   const handleStopRecording = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const uri = await stopRecording();
     if (uri) {
-      // Navigate to transcript screen with recording URI
-      router.push({
-        pathname: "./transcript",
-        params: { recordingUri: uri },
-      });
+      setUploadingRecordingUri(uri);
+      // Upload recording
+      const recordingId = await uploadRecording(uri, "Meeting Recording", "", state.duration);
+      if (recordingId) {
+        // Navigate to transcript screen with recording ID
+        router.push({
+          pathname: "./transcript",
+          params: { recordingId: recordingId.toString() },
+        });
+      }
     }
   };
 
@@ -88,16 +97,30 @@ export default function RecordScreen() {
             </View>
           )}
 
+          {/* Upload Status */}
+          {uploadError && (
+            <View className="bg-error/10 border border-error rounded-lg p-4">
+              <Text className="text-error text-sm">{uploadError}</Text>
+            </View>
+          )}
+
           {/* Control Buttons */}
           <View className="gap-3">
-            {!state.isRecording ? (
+            {isUploading && (
+              <View className="items-center justify-center gap-2">
+                <ActivityIndicator size="large" color="#0a7ea4" />
+                <Text className="text-muted">Uploading recording...</Text>
+              </View>
+            )}
+
+            {!state.isRecording && !isUploading ? (
               <Pressable
                 onPress={handleStartRecording}
                 className="bg-primary px-6 py-4 rounded-full items-center justify-center active:opacity-80"
               >
                 <Text className="text-background font-semibold text-lg">Start Recording</Text>
               </Pressable>
-            ) : (
+            ) : state.isRecording && !isUploading ? (
               <>
                 <Pressable
                   onPress={state.isPaused ? handleResumeRecording : handlePauseRecording}
@@ -115,7 +138,7 @@ export default function RecordScreen() {
                   <Text className="text-background font-semibold text-lg">Stop Recording</Text>
                 </Pressable>
               </>
-            )}
+            ) : null}
 
             {state.isRecording && (
               <Pressable

@@ -10,21 +10,21 @@
 - [x] Request microphone permissions on Android
 
 ### Phase 2: Transcription & Speaker Diarization
-- [ ] Integrate AssemblyAI API
-- [ ] Implement audio upload to AssemblyAI
-- [ ] Handle speaker diarization (`speaker_labels=true`)
-- [ ] Implement language detection
-- [ ] Create Transcript Detail Screen with speaker-colored text
-- [ ] Add timestamp display for each speaker turn
+- [x] Integrate AssemblyAI API
+- [x] Implement audio upload to AssemblyAI
+- [x] Handle speaker diarization (`speaker_labels=true`)
+- [x] Implement language detection
+- [x] Create Transcript Detail Screen with speaker-colored text
+- [x] Add timestamp display for each speaker turn
 
 ### Phase 3: Translation & AI Analysis
-- [ ] Integrate OpenAI GPT-4o API
-- [ ] Implement automatic translation to English
-- [ ] Generate summary from transcript
-- [ ] Extract key points
-- [ ] Extract action items with speaker attribution
-- [ ] Analyze sentiment and tone
-- [ ] Create Summary & Analysis Screen
+- [x] Integrate Anthropic Claude API
+- [x] Implement automatic translation to English
+- [x] Generate summary from transcript
+- [x] Extract key points
+- [x] Extract action items with speaker attribution
+- [x] Analyze sentiment and tone
+- [x] Create Summary & Analysis Screen
 
 ### Phase 4: Data Persistence & Management
 - [ ] Set up TiDB database for storing transcripts
@@ -61,4 +61,13 @@
 - [x] Audio recording context and hook created
 - [x] Recording screen UI implemented
 - [x] Home screen with recording list created
-- [x] Placeholder transcript and analysis screens created
+- [x] AssemblyAI transcription service with speaker diarization
+- [x] Anthropic Claude analysis service
+- [x] API routes for recording upload and processing
+- [x] Recording upload hook with base64 encoding
+- [x] Recording status polling hook
+- [x] Transcript screen with real-time transcription display
+- [x] Analysis screen with summary, key points, action items, sentiment
+- [x] Backend processing pipeline (async)
+- [x] Multi-language detection and translation
+- [x] API key validation tests
