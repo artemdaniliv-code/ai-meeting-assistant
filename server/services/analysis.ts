@@ -53,7 +53,7 @@ ${transcript}${languageNote}`;
 
   try {
     const message = await client.messages.create({
-      model: "claude-3-5-sonnet-20241022",
+      model: "claude-3-haiku-20240307",
       max_tokens: 2000,
       messages: [
         {
@@ -110,7 +110,7 @@ Provide only the translated text, no explanations.`;
 
   try {
     const message = await client.messages.create({
-      model: "claude-3-5-sonnet-20241022",
+      model: "claude-3-haiku-20240307",
       max_tokens: 4000,
       messages: [
         {
@@ -151,7 +151,7 @@ Return only the JSON object, no other text:
 
   try {
     const message = await client.messages.create({
-      model: "claude-3-5-sonnet-20241022",
+      model: "claude-3-haiku-20240307",
       max_tokens: 1000,
       messages: [
         {

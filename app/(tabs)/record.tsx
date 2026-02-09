@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
@@ -17,6 +17,8 @@ export default function RecordScreen() {
   const router = useRouter();
   const colors = useColors();
   const { state, startRecording, pauseRecording, resumeRecording, stopRecording, cancelRecording } = useRecording();
+  const { uploadRecording, isUploading, error: uploadError } = useUploadRecording();
+  const [uploadingRecordingUri, setUploadingRecordingUri] = useState<string | null>(null);
 
   const handleStartRecording = async () => {
     try {
@@ -45,19 +47,14 @@ export default function RecordScreen() {
     }
   };
 
-  const { uploadRecording, isUploading, error: uploadError } = useUploadRecording();
-  const [uploadingRecordingUri, setUploadingRecordingUri] = useState<string | null>(null);
-
   const handleStopRecording = async () => {
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       const uri = await stopRecording();
       if (uri) {
         setUploadingRecordingUri(uri);
-        // Upload recording
         const recordingId = await uploadRecording(uri, "Meeting Recording", "", state.duration);
         if (recordingId) {
-          // Navigate to transcript screen with recording ID
           router.push({
             pathname: "./transcript",
             params: { recordingId: recordingId.toString() },
@@ -80,16 +77,12 @@ export default function RecordScreen() {
   };
 
   const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-      paddingHorizontal: 24,
-    },
-    contentContainer: {
+    scrollContent: {
       flexGrow: 1,
       justifyContent: "center",
       alignItems: "center",
+      paddingHorizontal: 24,
+      paddingVertical: 16,
     },
     mainContainer: {
       width: "100%",
@@ -167,17 +160,10 @@ export default function RecordScreen() {
     buttonError: {
       backgroundColor: colors.error,
     },
-    buttonSecondary: {
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
     buttonText: {
       fontWeight: "600",
       fontSize: 16,
       color: colors.background,
-    },
-    buttonSecondaryText: {
-      color: colors.foreground,
     },
     backButton: {
       paddingHorizontal: 24,
@@ -196,7 +182,7 @@ export default function RecordScreen() {
 
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={styles.contentContainer} style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.mainContainer}>
           {/* Recording Status */}
           <View style={styles.statusContainer}>

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, recordings, transcripts, analyses, InsertRecording, InsertTranscript, InsertAnalysis } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -113,7 +113,7 @@ export async function listRecordings(limit = 50, offset = 0) {
   return db
     .select()
     .from(recordings)
-    .orderBy(recordings.createdAt)
+    .orderBy(desc(recordings.createdAt))
     .limit(limit)
     .offset(offset);
 }

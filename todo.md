@@ -111,3 +111,18 @@
 
 ## Bug Fixes
 - [x] Fixed Start Recording button not responding on Android (Pressable className issue)
+
+- [x] Fixed: Recordings not appearing on home screen after stopping (added listRecordings API endpoint and useFetchRecordings hook)
+
+
+### Phase 10: Background Recording
+- [x] Configure audio session for background recording
+- [x] Add foreground service on Android permissions
+- [x] Keep screen awake during recording
+- [x] Handle app lifecycle events
+- [ ] Test long recording sessions
+
+- [x] Fix screen wake lock to reliably keep screen on during recording
+- [x] Add persistent recording indicator banner
+- [x] Disable screen timeout during recording
+- [x] Add haptic feedback for recording start/stop

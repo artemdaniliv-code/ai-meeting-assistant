@@ -6,6 +6,7 @@ import {
   createRecording,
   getRecording,
   updateRecording,
+  listRecordings,
   createTranscript,
   getTranscriptByRecordingId,
   updateTranscript,
@@ -88,6 +89,28 @@ router.post("/upload", async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Upload error:", error);
     res.status(500).json({ error: "Failed to upload recording" });
+  }
+});
+
+/**
+ * GET /api/recordings
+ * Get all recordings (paginated)
+ */
+router.get("/", async (req: Request, res: Response) => {
+  try {
+    const limit = Math.min(parseInt(req.query.limit as string) || 50, 100);
+    const offset = parseInt(req.query.offset as string) || 0;
+
+    const allRecordings = await listRecordings(limit, offset);
+
+    res.json({
+      recordings: allRecordings,
+      limit,
+      offset,
+    });
+  } catch (error) {
+    console.error("List recordings error:", error);
+    res.status(500).json({ error: "Failed to list recordings" });
   }
 });
 

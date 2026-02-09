@@ -1,37 +1,120 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { useRecordingStatus } from "@/hooks/use-recording-status";
+import { useColors } from "@/hooks/use-colors";
 
 export default function TranscriptScreen() {
   const router = useRouter();
+  const colors = useColors();
   const { recordingUri, recordingId: recordingIdParam } = useLocalSearchParams();
   const recordingId = recordingIdParam ? parseInt(recordingIdParam as string) : null;
 
   const { status, data, isLoading, error, isProcessing, isComplete, hasFailed } = useRecordingStatus(recordingId);
 
+  const styles = StyleSheet.create({
+    errorContainer: {
+      backgroundColor: colors.error + "1A",
+      borderWidth: 1,
+      borderColor: colors.error,
+      borderRadius: 8,
+      padding: 16,
+      gap: 8,
+    },
+    errorTitle: {
+      color: colors.error,
+      fontWeight: "600",
+      fontSize: 16,
+    },
+    errorText: {
+      color: colors.error,
+      fontSize: 14,
+    },
+    transcriptContainer: {
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 12,
+    },
+    transcriptTitle: {
+      fontSize: 18,
+      fontWeight: "600",
+      color: colors.foreground,
+    },
+    transcriptText: {
+      color: colors.foreground,
+      fontSize: 14,
+      lineHeight: 20,
+    },
+    speakersContainer: {
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 8,
+    },
+    speakersTitle: {
+      fontSize: 18,
+      fontWeight: "600",
+      color: colors.foreground,
+    },
+    speakersText: {
+      color: colors.foreground,
+      fontSize: 14,
+    },
+    button: {
+      paddingHorizontal: 24,
+      paddingVertical: 12,
+      borderRadius: 8,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    buttonPrimary: {
+      backgroundColor: colors.primary,
+    },
+    buttonSecondary: {
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    buttonText: {
+      fontWeight: "600",
+      fontSize: 16,
+      color: colors.background,
+    },
+    buttonSecondaryText: {
+      color: colors.foreground,
+    },
+    languageNote: {
+      color: colors.muted,
+      fontSize: 12,
+    },
+  });
+
   return (
-    <ScreenContainer className="p-6">
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 gap-6">
+    <ScreenContainer>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24 }}>
+        <View style={{ flex: 1, gap: 24 }}>
           {/* Header */}
-          <View className="gap-2">
-            <Text className="text-3xl font-bold text-foreground">Transcript</Text>
-            <Text className="text-base text-muted">
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 32, fontWeight: "bold", color: colors.foreground }}>Transcript</Text>
+            <Text style={{ fontSize: 16, color: colors.muted }}>
               {isProcessing ? "Processing your recording..." : "Your meeting transcript"}
             </Text>
           </View>
 
           {/* Loading/Processing State */}
           {(isLoading || isProcessing) && (
-            <View className="flex-1 items-center justify-center gap-4">
-              <ActivityIndicator size="large" color="#0a7ea4" />
-              <Text className="text-muted text-center">
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 16 }}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={{ color: colors.muted, textAlign: "center" }}>
                 {status?.transcriptionStatus === "pending" ? "Transcribing audio..." : "Processing..."}
               </Text>
               {status && (
-                <Text className="text-xs text-muted text-center">
+                <Text style={{ fontSize: 12, color: colors.muted, textAlign: "center" }}>
                   Transcription: {status.transcriptionStatus} | Analysis: {status.analysisStatus}
                 </Text>
               )}
@@ -40,19 +123,23 @@ export default function TranscriptScreen() {
 
           {/* Error State */}
           {hasFailed && (
-            <View className="bg-error/10 border border-error rounded-lg p-4 gap-2">
-              <Text className="text-error font-semibold">Processing Failed</Text>
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorTitle}>Processing Failed</Text>
               {status?.transcriptionError && (
-                <Text className="text-error text-sm">Transcription: {status.transcriptionError}</Text>
+                <Text style={styles.errorText}>Transcription: {status.transcriptionError}</Text>
               )}
               {status?.analysisError && (
-                <Text className="text-error text-sm">Analysis: {status.analysisError}</Text>
+                <Text style={styles.errorText}>Analysis: {status.analysisError}</Text>
               )}
               <Pressable
                 onPress={() => router.back()}
-                className="bg-error px-4 py-2 rounded-lg items-center justify-center mt-2 active:opacity-80"
+                style={({ pressed }) => [
+                  styles.button,
+                  { backgroundColor: colors.error },
+                  pressed && { opacity: 0.8 },
+                ]}
               >
-                <Text className="text-background font-semibold text-sm">Go Back</Text>
+                <Text style={[styles.buttonText, { color: colors.background }]}>Go Back</Text>
               </Pressable>
             </View>
           )}
@@ -60,40 +147,48 @@ export default function TranscriptScreen() {
           {/* Transcript Content */}
           {isComplete && data?.transcript && (
             <>
-              <View className="bg-surface rounded-lg p-4 border border-border gap-3">
-                <Text className="text-lg font-semibold text-foreground">Full Transcript</Text>
-                <ScrollView className="max-h-64 bg-background rounded border border-border p-3">
-                  <Text className="text-foreground text-sm leading-relaxed">
+              <View style={styles.transcriptContainer}>
+                <Text style={styles.transcriptTitle}>Full Transcript</Text>
+                <ScrollView style={{ maxHeight: 200, backgroundColor: colors.background, borderRadius: 4, borderWidth: 1, borderColor: colors.border, padding: 12 }}>
+                  <Text style={styles.transcriptText}>
                     {data.transcript.translatedTranscript || data.transcript.rawTranscript}
                   </Text>
                 </ScrollView>
                 {data.transcript.translatedTranscript && (
-                  <Text className="text-xs text-muted">Translated from {data.recording.detectedLanguage}</Text>
+                  <Text style={styles.languageNote}>Translated from {data.recording.detectedLanguage}</Text>
                 )}
               </View>
 
               {/* Speaker Info */}
               {data.transcript.speakerLabels && (
-                <View className="bg-surface rounded-lg p-4 border border-border gap-2">
-                  <Text className="text-lg font-semibold text-foreground">Speakers</Text>
-                  <Text className="text-foreground text-sm">{data.recording.speakerCount} speaker(s) detected</Text>
+                <View style={styles.speakersContainer}>
+                  <Text style={styles.speakersTitle}>Speakers</Text>
+                  <Text style={styles.speakersText}>{data.recording.speakerCount} speaker(s) detected</Text>
                 </View>
               )}
 
               {/* Action Buttons */}
-              <View className="gap-3">
+              <View style={{ gap: 12 }}>
                 <Pressable
-                  onPress={() => router.push("./analysis")}
-                  className="bg-primary px-6 py-3 rounded-lg items-center justify-center active:opacity-80"
+                  onPress={() => router.push({ pathname: "./analysis", params: { recordingId: recordingId?.toString() } })}
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.buttonPrimary,
+                    pressed && { opacity: 0.8, transform: [{ scale: 0.97 }] },
+                  ]}
                 >
-                  <Text className="text-background font-semibold">View Summary & Analysis</Text>
+                  <Text style={styles.buttonText}>View Summary & Analysis</Text>
                 </Pressable>
 
                 <Pressable
                   onPress={() => router.back()}
-                  className="px-6 py-3 rounded-lg items-center justify-center border border-border active:opacity-70"
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.buttonSecondary,
+                    pressed && { opacity: 0.7 },
+                  ]}
                 >
-                  <Text className="text-foreground font-semibold">Back</Text>
+                  <Text style={[styles.buttonText, styles.buttonSecondaryText]}>Back</Text>
                 </Pressable>
               </View>
             </>

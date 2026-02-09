@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { Audio } from "expo-av";
+import * as KeepAwake from "expo-keep-awake";
+import * as Haptics from "expo-haptics";
 
 export interface RecordingState {
   isRecording: boolean;
@@ -31,6 +33,31 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
 
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [durationInterval, setDurationInterval] = useState<ReturnType<typeof setInterval> | null>(null);
+  const [isScreenAwakeActive, setIsScreenAwakeActive] = useState(false);
+
+  // Manage screen awake state with retry logic
+  useEffect(() => {
+    if (isScreenAwakeActive) {
+      const activateKeepAwake = async () => {
+        try {
+          await KeepAwake.activateKeepAwakeAsync();
+          console.log("Screen wake lock activated");
+        } catch (e: any) {
+          console.warn("Failed to activate keep awake, retrying...", e);
+          // Retry after 1 second
+          setTimeout(() => {
+            KeepAwake.activateKeepAwakeAsync().catch((err: any) => console.warn("Keep awake retry failed", err));
+          }, 1000);
+        }
+      };
+      
+      activateKeepAwake();
+      
+      return () => {
+        KeepAwake.deactivateKeepAwake().catch((e: any) => console.warn("Failed to deactivate keep awake", e));
+      };
+    }
+  }, [isScreenAwakeActive]);
 
   const startRecording = useCallback(async () => {
     try {
@@ -41,11 +68,14 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Set audio mode
+      // Set audio mode for background recording
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
+        interruptionModeIOS: 1, // INTERRUPT_MODE_DO_NOT_MIX
         playsInSilentModeIOS: true,
         shouldDuckAndroid: true,
+        interruptionModeAndroid: 1, // INTERRUPT_MODE_DO_NOT_MIX
+        staysActiveInBackground: true, // Allow recording in background
       });
 
       // Create and start recording
@@ -54,6 +84,15 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
       await newRecording.startAsync();
 
       setRecording(newRecording);
+      setIsScreenAwakeActive(true);
+      
+      // Haptic feedback for recording start
+      try {
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } catch (e) {
+        console.warn("Haptic feedback failed", e);
+      }
+      
       setState((prev) => ({
         ...prev,
         isRecording: true,
@@ -70,6 +109,7 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to start recording";
       setState((prev) => ({ ...prev, error: errorMessage }));
+      setIsScreenAwakeActive(false);
     }
   }, []);
 
@@ -77,6 +117,15 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
     try {
       if (recording) {
         await recording.pauseAsync();
+        setIsScreenAwakeActive(false);
+        
+        // Haptic feedback for pause
+        try {
+          await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        } catch (e) {
+          console.warn("Haptic feedback failed", e);
+        }
+        
         setState((prev) => ({ ...prev, isPaused: true }));
         if (durationInterval) clearInterval(durationInterval);
       }
@@ -91,7 +140,15 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
       if (recording) {
         await recording.startAsync();
         setState((prev) => ({ ...prev, isPaused: false }));
-
+        setIsScreenAwakeActive(true);
+        
+        // Haptic feedback for resume
+        try {
+          await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } catch (e) {
+          console.warn("Haptic feedback failed", e);
+        }
+        
         // Resume duration timer
         const interval = setInterval(() => {
           setState((prev) => ({ ...prev, duration: prev.duration + 1 }));
@@ -110,24 +167,34 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
         await recording.stopAndUnloadAsync();
         const uri = recording.getURI();
 
-      if (durationInterval) clearInterval(durationInterval);
+        if (durationInterval) clearInterval(durationInterval);
 
-      setState((prev) => ({
-        ...prev,
-        isRecording: false,
-        isPaused: false,
-        recordingUri: uri,
-        error: null,
-      }));
+        setIsScreenAwakeActive(false);
+        
+        // Haptic feedback for stop
+        try {
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        } catch (e) {
+          console.warn("Haptic feedback failed", e);
+        }
+        
+        setState((prev) => ({
+          ...prev,
+          isRecording: false,
+          isPaused: false,
+          recordingUri: uri,
+          error: null,
+        }));
 
-      setRecording(null);
-      setDurationInterval(null);
+        setRecording(null);
+        setDurationInterval(null);
         return uri;
       }
       return null;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to stop recording";
       setState((prev) => ({ ...prev, error: errorMessage }));
+      setIsScreenAwakeActive(false);
       return null;
     }
   }, [recording, durationInterval]);
@@ -145,6 +212,15 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
 
       if (durationInterval) clearInterval(durationInterval);
 
+      setIsScreenAwakeActive(false);
+      
+      // Haptic feedback for cancel
+      try {
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      } catch (e) {
+        console.warn("Haptic feedback failed", e);
+      }
+      
       setState({
         isRecording: false,
         isPaused: false,
@@ -154,12 +230,21 @@ export function RecordingProvider({ children }: { children: React.ReactNode }) {
       });
 
       setRecording(null);
-      setDurationInterval(null);
+      setIsScreenAwakeActive(false);
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to cancel recording";
+      const errorMessage = error instanceof Error ? error.message : "Failed to start recording";
       setState((prev) => ({ ...prev, error: errorMessage }));
     }
-  }, [recording, durationInterval]);
+  }, []);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (isScreenAwakeActive) {
+        KeepAwake.deactivateKeepAwake().catch((e: any) => console.warn("Failed to deactivate keep awake on unmount", e));
+      }
+    };
+  }, [isScreenAwakeActive]);
 
   const value: RecordingContextType = {
     state,

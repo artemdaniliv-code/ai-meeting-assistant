@@ -48,7 +48,8 @@ export async function submitTranscription(
         audio_url: audioUrl,
         speaker_labels: options.speaker_labels ?? true,
         language_detection: options.language_detection ?? true,
-        language_code: options.language_code,
+        speech_models: ["universal-2"],
+        model: "universal-2",
       },
       {
         headers: {

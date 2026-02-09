@@ -39,7 +39,7 @@ export interface RecordingData {
   };
 }
 
-export function useRecordingStatus(recordingId: number | null, pollInterval: number = 3000) {
+export function useRecordingStatus(recordingId: number | null, pollInterval: number = 2000) {
   const [status, setStatus] = useState<RecordingStatus | null>(null);
   const [data, setData] = useState<RecordingData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -84,32 +84,37 @@ export function useRecordingStatus(recordingId: number | null, pollInterval: num
     // Initial fetch
     fetchStatus();
 
-    // Set up polling
+    // Set up polling - but stop if processing is complete
     const interval = setInterval(() => {
       fetchStatus();
     }, pollInterval);
 
-    return () => clearInterval(interval);
-  }, [recordingId, pollInterval, fetchStatus]);
+    // Stop polling once both transcription and analysis are complete or failed
+    if (status?.transcriptionStatus !== "pending" && status?.analysisStatus !== "pending") {
+      clearInterval(interval);
+    }
 
-  // Fetch full data when processing is complete
+    return () => clearInterval(interval);
+  }, [recordingId, pollInterval, fetchStatus, status?.transcriptionStatus, status?.analysisStatus]);
+
+  // Fetch full data when processing is complete (only once)
   useEffect(() => {
-    if (status?.transcriptionStatus === "completed" && status?.analysisStatus === "completed") {
+    if (status?.transcriptionStatus === "completed" && status?.analysisStatus === "completed" && !data) {
       fetchData();
     }
-  }, [status, fetchData]);
+  }, [status?.transcriptionStatus, status?.analysisStatus, data, fetchData]);
 
   const isProcessing =
-    status?.transcriptionStatus === "pending" || status?.analysisStatus === "pending";
+    !isLoading && (status?.transcriptionStatus === "pending" || status?.analysisStatus === "pending");
   const isComplete =
-    status?.transcriptionStatus === "completed" && status?.analysisStatus === "completed";
+    status?.transcriptionStatus === "completed" && status?.analysisStatus === "completed" && !!data;
   const hasFailed =
     status?.transcriptionStatus === "failed" || status?.analysisStatus === "failed";
 
   return {
     status,
     data,
-    isLoading,
+    isLoading: isLoading && isProcessing,
     error,
     isProcessing,
     isComplete,
