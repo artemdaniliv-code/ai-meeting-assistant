@@ -126,3 +126,5 @@
 - [x] Add persistent recording indicator banner
 - [x] Disable screen timeout during recording
 - [x] Add haptic feedback for recording start/stop
+- [x] Add Copy to Clipboard button for full transcript
+

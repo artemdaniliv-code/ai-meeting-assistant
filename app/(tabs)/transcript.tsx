@@ -1,17 +1,30 @@
-import React, { useEffect, useState } from "react";
+"use client";
+
 import { View, Text, ScrollView, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { useRecordingStatus } from "@/hooks/use-recording-status";
 import { useColors } from "@/hooks/use-colors";
+import * as Clipboard from "expo-clipboard";
+import { useState } from "react";
 
 export default function TranscriptScreen() {
   const router = useRouter();
   const colors = useColors();
   const { recordingUri, recordingId: recordingIdParam } = useLocalSearchParams();
   const recordingId = recordingIdParam ? parseInt(recordingIdParam as string) : null;
+  const [copiedFeedback, setCopiedFeedback] = useState(false);
 
   const { status, data, isLoading, error, isProcessing, isComplete, hasFailed } = useRecordingStatus(recordingId);
+
+  const handleCopyTranscript = async () => {
+    if (data?.transcript) {
+      const textToCopy = data.transcript.translatedTranscript || data.transcript.rawTranscript;
+      await Clipboard.setStringAsync(textToCopy);
+      setCopiedFeedback(true);
+      setTimeout(() => setCopiedFeedback(false), 2000);
+    }
+  };
 
   const styles = StyleSheet.create({
     errorContainer: {
@@ -148,7 +161,25 @@ export default function TranscriptScreen() {
           {isComplete && data?.transcript && (
             <>
               <View style={styles.transcriptContainer}>
-                <Text style={styles.transcriptTitle}>Full Transcript</Text>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={styles.transcriptTitle}>Full Transcript</Text>
+                  <Pressable
+                    onPress={handleCopyTranscript}
+                    style={({ pressed }) => [
+                      {
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        borderRadius: 4,
+                        backgroundColor: copiedFeedback ? colors.success : colors.primary,
+                      },
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <Text style={{ color: colors.background, fontSize: 12, fontWeight: "600" }}>
+                      {copiedFeedback ? "Copied!" : "Copy"}
+                    </Text>
+                  </Pressable>
+                </View>
                 <ScrollView style={{ maxHeight: 200, backgroundColor: colors.background, borderRadius: 4, borderWidth: 1, borderColor: colors.border, padding: 12 }}>
                   <Text style={styles.transcriptText}>
                     {data.transcript.translatedTranscript || data.transcript.rawTranscript}
